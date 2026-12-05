@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en" class="is-booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nandaram Salman — Software Developer</title>
+<meta name="description" content="Portfolio of Nandaram Salman — software developer building web applications with Java, Python and JavaScript.">
+<meta name="theme-color" content="#050304">
+
+<link rel="icon" href="data:,">
+<link rel="preload" href="public/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="public/fonts/oswald-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="public/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/styles/app.css">
+<link rel="stylesheet" href="src/styles/sections.css">
+<link rel="stylesheet" href="public/vendor/lenis/lenis.css">
+
+<!-- three is lazily imported; the map only exists so vendored addons can say
+     "three" instead of a relative path. Nothing on first paint needs it. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./public/vendor/three/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<h1 class="sr-only">Nandaram Salman — Software Developer. Welcome to my world.</h1>
+
+<div class="stage-wrap">
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header class="hdr" id="hdr">
+    <svg class="hdr__rule" id="hdrRule" aria-hidden="true" preserveAspectRatio="none">
+      <polyline id="hdrRulePath" fill="none" stroke="currentColor" stroke-width="1.25"
+                vector-effect="non-scaling-stroke"/>
+    </svg>
+
+    <a class="hdr__mark" href="#" aria-label="Salman, home">
+      <span class="mark-word">SALMAN</span>
+    </a>
+
+    <span class="hdr__div" aria-hidden="true"></span>
+
+    <p class="hdr__roles">
+      <span>Developer</span><span>Builder</span><span>Problem Solver</span>
+    </p>
+
+    <nav class="hdr__nav" aria-label="Primary">
+      <ul>
+        <li><a href="#" class="is-active" data-nav>Home</a></li>
+        <li><a href="#about" data-nav>About</a></li>
+        <li><a href="#skills" data-nav>Skills</a></li>
+        <li><a href="#projects" data-nav>Work</a></li>
+        <li><a href="#experience" data-nav>Internships</a></li>
+        <li><a href="#contact" data-nav>Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="hdr__meta">
+      <a class="hdr__resume" href="resume.pdf" target="_blank" rel="noopener" download data-resume-link data-url="resume.pdf">Resume ↗</a>
+      <span class="hdr__views" id="hdrViews" aria-label="Portfolio views">Views · —</span>
+      <span class="hdr__metaLabel">Portfolio — MMXXVI</span>
+      <span class="hdr__pips" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+
+    <button class="hdr__burger" id="burger" aria-expanded="false" aria-controls="hdrNavMobile">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
+  </header>
+
+  <div class="furniture" aria-hidden="true">
+    <p class="welcome" id="welcome">
+      <b class="welcome__dots">•••</b>
+      <span class="welcome__text">Welcome to my world</span>
+      <b class="welcome__dots">•••</b>
+    </p>
+
+    <p class="chip chip--artist" id="chipArtist"><span>•Developer Salman•</span></p>
+    <p class="chip chip--legend" id="chipLegend"><span>•Legend•</span></p>
+
+    <div class="arrows arrows--l" id="arrowsL"></div>
+    <div class="arrows arrows--r" id="arrowsR"></div>
+    <div class="grid-dots grid-dots--br" id="dotsBR"></div>
+  </div>
+
+  <nav class="menu" id="menu" aria-label="Primary, expanded" hidden>
+    <ul>
+      <li><a href="#" class="is-active" data-nav>Home</a></li>
+      <li><a href="#about" data-nav>About</a></li>
+      <li><a href="#skills" data-nav>Skills</a></li>
+      <li><a href="#projects" data-nav>Work</a></li>
+      <li><a href="#experience" data-nav>Internships</a></li>
+      <li><a href="#contact" data-nav>Contact</a></li>
+    </ul>
+    <p class="menu__tag">••• Welcome to my world •••</p>
+  </nav>
+
+  <div class="boot" id="boot">
+    <div class="boot__bar"><i id="bootFill"></i></div>
+    <button class="boot__enter" id="bootEnter" hidden>
+      <span>Enter</span>
+    </button>
+  </div>
+
+  <noscript>
+    <div class="fallback">
+      <p>NANDARAM SALMAN</p>
+      <small>This opening is an animated experience. Please enable JavaScript.</small>
+    </div>
+  </noscript>
+</div>
+
+<div class="hero-spacer" aria-hidden="true"></div>
+
+<!-- ONE shared canvas for every section below the hero. Sections declare their
+     plate with data-plate; src/flow decides what is drawn. -->
+<canvas id="flow-stage" aria-hidden="true"></canvas>
+
+<main class="flow">
+
+  <!-- ============ ABOUT ============ -->
+  <section class="scene scene--about" id="about" data-plate="intro">
+    <div class="scene__veil scene__veil--about"></div>
+    <div class="scene__content">
+      <p class="scene__over">02 — Introduction</p>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <p class="about-kicker">Hello, I'm</p>
+          <div class="name3d" data-tilt="6">
+            <h2 class="name3d__inner">
+              <span class="name3d__line">NANDARAM</span>
+              <span class="name3d__line name3d__line--red">SALMAN</span>
+            </h2>
+          </div>
+          <p class="about-role">Software Developer · B.Tech CSE, 2027</p>
+          <p class="about-intro editable">
+            I build clean, working web applications — from the interface people
+            actually use to the data and logic behind it. I'm looking for a
+            software developer role where Java, Python and JavaScript solve real
+            client problems.
+          </p>
+          <ul class="about-chips" id="aboutChips">
+            <li class="editable">Java</li><li class="editable">Python</li><li class="editable">JavaScript</li><li class="editable">Machine Learning</li>
+          </ul>
+        </div>
+
+        <figure class="about-portrait" data-tilt="7">
+          <div class="about-portrait__frame">
+            <picture>
+              <source type="image/avif"
+                srcset="public/img/about-card-960.avif 960w, public/img/about-card-1920.avif 1920w"
+                sizes="(max-width: 900px) 78vw, 300px">
+              <source type="image/webp"
+                srcset="public/img/about-card-960.webp 960w, public/img/about-card-1920.webp 1920w"
+                sizes="(max-width: 900px) 78vw, 300px">
+              <img src="public/img/about-card-960.jpg" width="706" height="941"
+                   loading="lazy" decoding="async"
+                   alt="Nandaram Salman leaning against a red Ferrari 308 in a studio">
+            </picture>
+            <figcaption class="about-portrait__tag">
+              <span>Tirupati, India</span>
+              <b>Open to developer roles</b>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <ul class="about-stats" aria-label="At a glance">
+        <li><b class="editable">7.52</b><span>CGPA / 10</span></li>
+        <li><b data-stat="projects">03</b><span>Projects</span></li>
+        <li><b>01</b><span>Internship</span></li>
+        <li><b>02</b><span>Certifications</span></li>
+      </ul>
+
+      <div class="about-facts stagger">
+        <div class="about-fact">
+          <span>Education</span>
+          <b>B.Tech CSE — 2027</b>
+          <small>Annamacharya Institute of Technology &amp; Sciences, Tirupati · CGPA 7.52/10</small>
+        </div>
+        <div class="about-fact">
+          <span>Foundation</span>
+          <b>Intermediate · 8.3/10</b>
+          <small>Rayalaseema Junior College, 2021–2023</small>
+        </div>
+        <div class="about-fact">
+          <span>Based in</span>
+          <b>Tirupati, Andhra Pradesh</b>
+          <small>Available for software development opportunities</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section class="scene scene--skills" id="skills" data-plate="skillsBg" data-skills>
+    <div class="skills-pin">
+      <div class="skills-stage">
+        <div class="scene__veil scene__veil--skills"></div>
+        <canvas class="skills-canvas" id="skills-canvas" aria-hidden="true"></canvas>
+
+        <div class="skills-hud">
+          <p class="skills-topline">
+            <i aria-hidden="true"></i><span>03 · SKILLS IN MOTION</span><i aria-hidden="true"></i>
+          </p>
+          <h2 class="sr-only">Skills</h2>
+
+          <div class="skills-index">
+            <p class="skills-index__label" aria-hidden="true">The index</p>
+            <ul class="skills-groups" id="skillsGroups">
+              <li class="skill-group is-active" data-chapter="0">
+                <span class="skill-group__num" aria-hidden="true">01</span>
+                <h3><span class="skill-group__title editable">Languages</span> <em>(4)</em></h3>
+                <ul class="skill-tags">
+                  <li>Java</li><li>Python</li><li>HTML</li><li>JavaScript</li>
+                </ul>
+              </li>
+              <li class="skill-group" data-chapter="1">
+                <span class="skill-group__num" aria-hidden="true">02</span>
+                <h3><span class="skill-group__title editable">Web &amp; Data</span> <em>(3)</em></h3>
+                <ul class="skill-tags">
+                  <li>Web Development</li><li>MongoDB</li><li>Supabase</li>
+                </ul>
+              </li>
+              <li class="skill-group" data-chapter="2">
+                <span class="skill-group__num" aria-hidden="true">03</span>
+                <h3><span class="skill-group__title editable">Concepts</span> <em>(5)</em></h3>
+                <ul class="skill-tags">
+                  <li>Web Applications</li><li>Software Fundamentals</li>
+                  <li>Role-Based Workflows</li><li>Machine Learning</li><li>NLP</li>
+                </ul>
+              </li>
+              <li class="skill-group" data-chapter="3">
+                <span class="skill-group__num" aria-hidden="true">04</span>
+                <h3><span class="skill-group__title editable">Working style</span> <em>(4)</em></h3>
+                <ul class="skill-tags">
+                  <li>Communication</li><li>Teamwork</li>
+                  <li>Problem Solving</li><li>Adaptability</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="skills-foot">
+            <p class="skills-cue"><span>Scroll</span> — the camera dollies through</p>
+            <div class="skills-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="scene scene--projects" id="projects" data-plate="ferrariWide" data-carousel>
+    <div class="proj-pin">
+      <div class="proj-sticky">
+        <div class="scene__veil"></div>
+        <div class="proj-head">
+          <div>
+            <p class="scene__over">04 — Work</p>
+            <h2 class="scene__title">SELECTED<br><span class="scene__red">PROJECTS</span></h2>
+          </div>
+          <p class="proj-lead editable">
+            Three builds, three different problems — each one taken from idea to
+            a working application.
+          </p>
+        </div>
+
+        <div class="proj-rig">
+          <div class="proj-floor" aria-hidden="true"></div>
+          <div class="proj-ring" id="projRing">
+            <article class="proj-card is-active" data-i="0">
+              <div class="proj-card__body">
+                <p class="proj-card__tag">Web Application</p>
+                <h3 class="editable">Darshanease</h3>
+                <p class="proj-card__sub editable">Temple Booking System</p>
+                <ul>
+                  <li class="editable">Online booking platform where devotees view temple services, select dates and time slots, and confirm bookings.</li>
+                  <li class="editable">A user-friendly booking workflow that simplifies visit planning and appointment management.</li>
+                </ul>
+                <div class="proj-card__stack">Web · Booking workflow · UX</div>
+                <div class="proj-card__gh">
+                  <a class="proj-card__ghlink" data-gh-link data-project="0" href="#" target="_blank" rel="noopener" hidden>Open on GitHub ↗</a>
+                  <span class="proj-card__ghnone" data-gh-none data-project="0">Not in GitHub</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="proj-card" data-i="1">
+              <div class="proj-card__body">
+                <p class="proj-card__tag">Web Application</p>
+                <h3 class="editable">Support Ticket System</h3>
+                <p class="proj-card__sub editable">Ticket Management</p>
+                <ul>
+                  <li class="editable">Ticket management system where users raise support requests and support staff manage, update, and resolve them.</li>
+                  <li class="editable">Role-based workflows with ticket status tracking for efficient support management.</li>
+                </ul>
+                <div class="proj-card__stack">Role-based · Status tracking · Web</div>
+                <div class="proj-card__gh">
+                  <a class="proj-card__ghlink" data-gh-link data-project="1" href="#" target="_blank" rel="noopener" hidden>Open on GitHub ↗</a>
+                  <span class="proj-card__ghnone" data-gh-none data-project="1">Not in GitHub</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="proj-card" data-i="2">
+              <div class="proj-card__body">
+                <p class="proj-card__tag">Python · NLP · ML</p>
+                <h3 class="editable">AI Email Classification</h3>
+                <p class="proj-card__sub editable">Machine Learning Application</p>
+                <ul>
+                  <li class="editable">Web-based application that analyzes and classifies email messages using machine learning and NLP techniques.</li>
+                  <li class="editable">Email preprocessing and classification to identify spam and important emails.</li>
+                </ul>
+                <div class="proj-card__stack">Python · NLP · Machine Learning</div>
+                <div class="proj-card__gh">
+                  <a class="proj-card__ghlink" data-gh-link data-project="2" href="#" target="_blank" rel="noopener" hidden>Open on GitHub ↗</a>
+                  <span class="proj-card__ghnone" data-gh-none data-project="2">Not in GitHub</span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <span class="proj-numeral" id="projNumeral" aria-hidden="true">01</span>
+        </div>
+
+        <div class="proj-bar">
+          <button class="proj-step" type="button" data-step="-1" aria-label="Previous project">Prev</button>
+          <div class="proj-track" aria-hidden="true">
+            <span class="proj-count" id="projCount">01</span>
+            <i><b id="projFill"></b></i>
+            <span class="proj-total">03</span>
+          </div>
+          <button class="proj-step" type="button" data-step="1" aria-label="Next project">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTERNSHIPS ============ -->
+  <section class="scene scene--experience" id="experience" data-plate="ferrariAlt">
+    <div class="scene__veil scene__veil--heavy"></div>
+    <div class="scene__content">
+      <div class="intern-layout">
+        <div class="intern-left">
+          <p class="scene__over">05 — Internships</p>
+          <h2 class="scene__title intern-title">THE<br><span class="scene__red">GROUNDWORK</span></h2>
+          <p class="intern-lead">
+            Where the practice came from — an internship, two certifications, and
+            the habits that carried them.
+          </p>
+          <div class="intern-meta">
+            <span>Tirupati, India</span>
+            <span>Open to developer roles</span>
+          </div>
+        </div>
+
+        <div class="intern-rail" id="internRail">
+          <i class="intern-rail__line" aria-hidden="true"></i>
+
+          <article class="intern-card intern-main" data-tilt="4" data-editable-block="intern">
+            <span class="intern-node" aria-hidden="true"></span>
+            <p class="intern-main__tag editable">Internship</p>
+            <h3 class="editable">Brain O Vision</h3>
+            <p class="intern-main__role editable">Python Full Stack / AI Internship</p>
+            <ul data-list="intern-bullets">
+              <li class="editable">Worked on Python programming, data science, machine learning, and web application development.</li>
+              <li class="editable">Built an AI-Based Email Classification System using Python, NLP, and machine learning.</li>
+            </ul>
+            <div class="intern-main__stack editable">Python · Data · ML · Web</div>
+          </article>
+
+          <article class="intern-ticket" data-tilt="4" data-editable-block="certs">
+            <span class="intern-node" aria-hidden="true"></span>
+            <span class="intern-ticket__seal" aria-hidden="true">✓</span>
+            <p class="intern-ticket__tag editable">Certified</p>
+            <h3 class="editable">Certifications</h3>
+            <ul data-list="certs">
+              <li class="editable">Brain O Vision — Internship Certification</li>
+              <li class="editable">Workshop on Generative AI with Hackathon</li>
+            </ul>
+          </article>
+
+          <article class="intern-card intern-strength" data-tilt="3" data-editable-block="strengths">
+            <span class="intern-node" aria-hidden="true"></span>
+            <h3 class="editable">Strengths</h3>
+            <ul data-list="strengths">
+              <li class="editable">Strong communication and teamwork.</li>
+              <li class="editable">Quick learner, interested in emerging technologies.</li>
+              <li class="editable">Problem-solving mindset, adaptable.</li>
+            </ul>
+          </article>
+
+          <article class="intern-card intern-interests" data-tilt="3" data-editable-block="interests">
+            <span class="intern-node" aria-hidden="true"></span>
+            <h3 class="editable">Interests</h3>
+            <ul class="skill-tags" data-list="interests">
+              <li class="editable">Software Development</li><li class="editable">Machine Learning</li><li class="editable">Web Applications</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="scene scene--contact" id="contact" data-plate="ferrariWideAlt">
+    <div class="scene__veil"></div>
+    <div class="scene__content scene__content--center">
+      <div class="contact-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <p class="scene__over">06 — Contact</p>
+      <h2 class="scene__title">LET'S<br><span class="scene__red">CONNECT</span></h2>
+
+      <div class="contact-stage stagger">
+        <div class="contact__info">
+          <a class="contact-row" href="mailto:salmannandaram2@gmail.com">
+            <span class="contact-row__icon" aria-hidden="true">@</span>
+            <span class="contact-row__body"><small>Email</small><b>salmannandaram2@gmail.com</b></span>
+          </a>
+          <a class="contact-row" href="tel:+918688272598">
+            <span class="contact-row__icon" aria-hidden="true">☎</span>
+            <span class="contact-row__body"><small>Phone</small><b>+91 8688272598</b></span>
+          </a>
+          <div class="contact-row">
+            <span class="contact-row__icon" aria-hidden="true">◎</span>
+            <span class="contact-row__body"><small>Based in</small><b>Tirupati, Andhra Pradesh, India</b></span>
+          </div>
+          <a class="contact-row" href="#" data-contact-link="github" target="_blank" rel="noopener">
+            <span class="contact-row__icon contact-row__icon--logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.0 11.0 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></span>
+            <span class="contact-row__body"><small>GitHub</small><b data-github-label>Not set — add in edit mode</b></span>
+          </a>
+          <a class="contact-row" href="#" data-contact-link="linkedin" target="_blank" rel="noopener">
+            <span class="contact-row__icon contact-row__icon--logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V23h-4V8zm7 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.5c0-1.79-.03-4.09-2.49-4.09-2.49 0-2.87 1.95-2.87 3.96V23h-4V8z"/></svg></span>
+            <span class="contact-row__body"><small>LinkedIn</small><b data-linkedin-label>Not set — add in edit mode</b></span>
+          </a>
+        </div>
+
+        <div class="biz-card" id="bizCard" role="button" tabindex="0" aria-pressed="false"
+             aria-label="Business card — activate to show links">
+          <div class="biz-card__tilt">
+            <div class="biz-card__inner">
+              <div class="biz-card__face biz-card__front">
+                <p class="biz-card__mark">NANDARAM<span>SALMAN</span></p>
+                <p class="biz-card__role">Software Developer</p>
+                <p class="biz-card__stack">Java · Python · JS</p>
+                <p class="biz-card__year">MMXXVI</p>
+              </div>
+              <div class="biz-card__face biz-card__back">
+                <p class="biz-card__backlabel">Find me</p>
+                <a href="#" data-bizlink data-link="linkedin"><svg class="biz-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V23h-4V8zm7 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.5c0-1.79-.03-4.09-2.49-4.09-2.49 0-2.87 1.95-2.87 3.96V23h-4V8z"/></svg>LinkedIn</a>
+                <a href="#" data-bizlink data-link="github"><svg class="biz-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.0 11.0 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub</a>
+                <p class="biz-card__hint">Tap to flip back</p>
+              </div>
+            </div>
+            <span class="biz-card__shadow" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="contact__cta" data-tilt="5">
+          <p>Open to Software Developer opportunities and collaborations.</p>
+          <a class="btn-primary" href="mailto:salmannandaram2@gmail.com">Get in touch</a>
+        </div>
+
+        <form class="contact-form" action="https://formsubmit.co/salmannandaram2@gmail.com" method="POST" autocomplete="on">
+          <input type="hidden" name="_subject" value="New message from portfolio">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+          <div class="contact-form__row">
+            <label class="contact-form__field">
+              <span>Name</span>
+              <input type="text" name="name" required placeholder="Your name">
+            </label>
+            <label class="contact-form__field">
+              <span>Email</span>
+              <input type="email" name="email" required placeholder="you@example.com">
+            </label>
+          </div>
+          <label class="contact-form__field">
+            <span>Message</span>
+            <textarea name="message" required rows="4" placeholder="Tell me about your project or opportunity…"></textarea>
+          </label>
+          <button class="btn-primary contact-form__submit" type="submit">Send message</button>
+          <p class="contact-form__status" id="contactFormStatus" role="status" aria-live="polite"></p>
+          <p class="contact-form__note">Messages are delivered straight to my inbox.</p>
+          <p class="contact-form__direct">Or email me directly: <a href="mailto:salmannandaram2@gmail.com">salmannandaram2@gmail.com</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 Nandaram Salman — All rights reserved</p>
+  </footer>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor__ring"></div>
+  <div class="cursor__trail"></div>
+  <div class="cursor__core"></div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+<script type="module" src="src/flow/index.js"></script>
+</body>
+</html>
