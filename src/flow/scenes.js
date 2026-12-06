@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.165938';
+import { scrollToY } from './scroll.js?v=2026-12-06.170733';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -146,8 +146,8 @@ function initViewers() {
   const KEY = 'salman_portfolio_views_v2';
   const LAST = 'salman_portfolio_views_last';
   const endpoints = [
-    'https://abacus.jasoncameron.dev/hit/salmanportfolio/visits',
     `https://countapi.mileshilliard.com/api/v1/hit/${KEY}`,
+    'https://abacus.jasoncameron.dev/hit/salmanportfolio/visits',
     `https://api.countapi.xyz/hit/${KEY}`,
   ];
   let shown = false;
@@ -274,7 +274,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.165938')
+      import('./skillsScene.js?v=2026-12-06.170733')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;

@@ -5,7 +5,7 @@
 // and accessible. Their positions are driven from the same layout object the
 // compositor uses, so they track the wordmark exactly at any viewport size.
 
-import { REF } from './layout.js?v=2026-12-06.165938';
+import { REF } from './layout.js?v=2026-12-06.170733';
 
 const DOT_COLS = 8;
 const DOT_ROWS = 2;
