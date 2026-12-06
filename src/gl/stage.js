@@ -16,10 +16,10 @@
 
 import {
   createGL, program, unitQuad, texture, upload, bind, loadImage,
-} from './renderer.js?v=d4551d5-b';
+} from './renderer.js?v=2026-12-06.192234';
 import {
   VERT, FRAG_BG, FRAG_LETTER, FRAG_FIGURE, FRAG_SHADOW, FRAG_POST,
-} from './shaders.js?v=d4551d5-b';
+} from './shaders.js?v=2026-12-06.192234';
 
 const INK = [0.871, 0.106, 0.110];    // #DE1B1C, sampled from the artwork
 
