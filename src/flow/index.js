@@ -3,9 +3,9 @@
 // autoplay refused, a missing hero clip) must not take the rest of the page
 // down with it - and vice versa.
 
-import { bootFlow } from './boot.js?v=2026-12-06.1';
-import { initScenes } from './scenes.js?v=2026-12-06.1';
-import { initEdit } from './edit.js?v=2026-12-06.1';
+import { bootFlow } from './boot.js?v=2026-12-06.162245';
+import { initScenes } from './scenes.js?v=2026-12-06.162245';
+import { initEdit } from './edit.js?v=2026-12-06.162245';
 
 bootFlow();
 initScenes();
