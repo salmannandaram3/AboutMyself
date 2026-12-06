@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.162245';
+import { scrollToY } from './scroll.js?v=2026-12-06.165938';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -142,32 +142,43 @@ function initViewers() {
   if (!el) return;
   const host = (location.hostname || '').toLowerCase();
   const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
-  if (isLocal) { el.textContent = 'Views � �'; return; }
+  if (isLocal) { el.textContent = 'Views \u00B7 local'; return; }
   const KEY = 'salman_portfolio_views_v2';
+  const LAST = 'salman_portfolio_views_last';
   const endpoints = [
+    'https://abacus.jasoncameron.dev/hit/salmanportfolio/visits',
     `https://countapi.mileshilliard.com/api/v1/hit/${KEY}`,
-    `https://abacus.jasoncameron.dev/hit/salmanportfolio/visits`,
     `https://api.countapi.xyz/hit/${KEY}`,
   ];
-  const show = (v) => { if (v != null && !isNaN(v)) el.textContent = `Views � ${v}`; };
+  let shown = false;
+  const show = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return false;
+    el.textContent = `Views \u00B7 ${n.toLocaleString('en-IN')}`;
+    shown = true;
+    try { localStorage.setItem(LAST, String(n)); } catch {}
+    return true;
+  };
+  // paint the last number we saw while the fresh count is in flight, so the
+  // header never flashes a dash for a visitor who has been here before
+  try {
+    const prev = localStorage.getItem(LAST);
+    if (prev != null) show(prev);
+  } catch {}
   const tryNext = (i) => {
-    if (i >= endpoints.length) { el.textContent = 'Views � �'; return; }
+    if (i >= endpoints.length) {
+      if (!shown) el.textContent = 'Views \u00B7 \u2014';
+      return;
+    }
     fetch(endpoints[i], { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const v = d && (d.value ?? d.count ?? d.visits);
-        if (v != null) show(v);
-        else tryNext(i + 1);
+        if (!show(v)) tryNext(i + 1);
       })
       .catch(() => tryNext(i + 1));
   };
   tryNext(0);
-  // tracking-pixel fallback (counts even when fetch is blocked)
-  try {
-    const img = new Image();
-    img.referrerPolicy = 'no-referrer';
-    img.src = `https://countapi.mileshilliard.com/api/v1/hit/${KEY}?_=${Date.now()}`;
-  } catch {}
 }
 
 // ---------------------------------------------------------------- helpers
@@ -263,7 +274,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.162245')
+      import('./skillsScene.js?v=2026-12-06.165938')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;

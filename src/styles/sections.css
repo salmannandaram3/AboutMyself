@@ -1390,7 +1390,8 @@ html.motion .scene.is-in .intern-interests { transition-delay: .3s; }
 @media (max-width: 900px) {
   .scene__title { font-size: clamp(36px, 9vw, 64px); }
   .about-grid { grid-template-columns: 1fr; gap: 26px; }
-  .about-portrait { justify-self: start; max-width: 240px; }
+  .about-portrait { justify-self: center; max-width: min(76vw, 280px); }
+  .about-portrait__tag { left: 8px; bottom: 12px; }
   .about-facts { grid-template-columns: 1fr; }
   .about-facts .about-fact:last-child { grid-column: auto; }
   .scene__veil--about {
@@ -1512,7 +1513,7 @@ html.motion .scene.is-in .intern-interests { transition-delay: .3s; }
 
 @media (max-width: 560px) {
   .name3d__inner { font-size: clamp(36px, 11vw, 54px); }
-  .about-portrait { max-width: 210px; }
+  .about-portrait { max-width: min(72vw, 250px); }
   .about-stats { grid-template-columns: 1fr 1fr; row-gap: 14px; }
   .about-stats li { border-left: 0; padding-left: 0; }
 
