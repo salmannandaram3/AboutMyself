@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.192234';
+import { scrollToY } from './scroll.js?v=2026-12-06.193213';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -137,9 +137,10 @@ function initCursor() {
 }
 
 // ---------------------------------------------------------------- viewers
-// Two counters share one routine: the all-time total and today's visits. Each
-// page load counts as one view, so a visitor who opens the site again sees the
-// numbers move.
+// Two counters share one routine: the all-time total and today's visits. A
+// browser is counted once per counter key, so reloading the page shows the same
+// number instead of inflating it. The day key changes each day, which makes
+// "Today" a unique-visitor count for that day.
 function initViewers() {
   const totalEl = document.getElementById('hdrViews');
   const dayEl = document.getElementById('hdrToday');
@@ -160,8 +161,13 @@ function initViewers() {
 function count({ el, label, key }) {
   if (!el) return;
   const CACHE = `salman_portfolio_last_${key}`;
+  const SEEN = `salman_portfolio_seen_${key}`;
+  // a browser that has already been counted only reads the total; the first
+  // visit from that browser adds one
+  let seen = false;
+  try { seen = localStorage.getItem(SEEN) === '1'; } catch {}
   // one service per counter, tried in order; `hit` both adds a view and
-  // returns the new total
+  // returns the new total, `get` only reads it
   const services = [
     (act) => `https://countapi.mileshilliard.com/api/v1/${act}/${key}`,
     (act) => `https://abacus.jasoncameron.dev/${act}/salmanportfolio/${key}`,
@@ -187,11 +193,15 @@ function count({ el, label, key }) {
       if (!shown) el.textContent = `${label} \u00B7 \u2014`;
       return;
     }
-    fetch(services[i]('hit'), { cache: 'no-store' })
+    fetch(services[i](seen ? 'get' : 'hit'), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const v = d && (d.value ?? d.count ?? d.visits);
-        if (!show(v)) tryNext(i + 1);
+        if (!show(v)) { tryNext(i + 1); return; }
+        if (!seen) {
+          seen = true;
+          try { localStorage.setItem(SEEN, '1'); } catch {}
+        }
       })
       .catch(() => tryNext(i + 1));
   };
@@ -291,7 +301,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.192234')
+      import('./skillsScene.js?v=2026-12-06.193213')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;

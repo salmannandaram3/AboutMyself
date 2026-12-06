@@ -16,7 +16,7 @@
 
 import {
   clamp, span, lerp, easeOutCubic, easeOutExpo, easeOutQuint, smoothstep,
-} from '../lib/ease.js?v=2026-12-06.192234';
+} from '../lib/ease.js?v=2026-12-06.193213';
 
 export const T = {
   heroIn: 0.30,
