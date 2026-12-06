@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js';
+import { scrollToY } from './scroll.js?v=2026-12-06.1';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -142,16 +142,16 @@ function initViewers() {
   if (!el) return;
   const host = (location.hostname || '').toLowerCase();
   const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
-  if (isLocal) { el.textContent = 'Views · —'; return; }
+  if (isLocal) { el.textContent = 'Views ï¿½ ï¿½'; return; }
   const KEY = 'salman_portfolio_views_v2';
   const endpoints = [
     `https://countapi.mileshilliard.com/api/v1/hit/${KEY}`,
     `https://abacus.jasoncameron.dev/hit/salmanportfolio/visits`,
     `https://api.countapi.xyz/hit/${KEY}`,
   ];
-  const show = (v) => { if (v != null && !isNaN(v)) el.textContent = `Views · ${v}`; };
+  const show = (v) => { if (v != null && !isNaN(v)) el.textContent = `Views ï¿½ ${v}`; };
   const tryNext = (i) => {
-    if (i >= endpoints.length) { el.textContent = 'Views · —'; return; }
+    if (i >= endpoints.length) { el.textContent = 'Views ï¿½ ï¿½'; return; }
     fetch(endpoints[i], { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
@@ -263,7 +263,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js')
+      import('./skillsScene.js?v=2026-12-06.1')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;
