@@ -1,4 +1,4 @@
-import { fetchContent, saveContent, signInOwner, isOwner, getSupabase } from './supabase.js?v=2026-12-06.171351';
+import { fetchContent, saveContent, signInOwner, isOwner, getSupabase } from './supabase.js?v=2026-12-06.172230';
 // Lightweight in-page editing for the post-hero content.
 // No backend / build step: overrides are stored in localStorage and applied
 // on load. Toggle with the floating "Edit" button (bottom-right).

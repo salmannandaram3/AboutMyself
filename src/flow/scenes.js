@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.171351';
+import { scrollToY } from './scroll.js?v=2026-12-06.172230';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -137,55 +137,69 @@ function initCursor() {
 }
 
 // ---------------------------------------------------------------- viewers
+// Two counters share one routine: the all-time total, incremented once per
+// browser, and today's visits, incremented once per browser per calendar day.
 function initViewers() {
-  const el = document.getElementById('hdrViews');
-  if (!el) return;
+  const totalEl = document.getElementById('hdrViews');
+  const dayEl = document.getElementById('hdrToday');
+  if (!totalEl && !dayEl) return;
   const host = (location.hostname || '').toLowerCase();
   const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
-  if (isLocal) { el.textContent = 'Views \u00B7 local'; return; }
-  const KEY = 'salman_portfolio_views_v2';
-  const LAST = 'salman_portfolio_views_last';
-  const SEEN = 'salman_portfolio_visitor_v1';
+  if (isLocal) {
+    if (totalEl) totalEl.textContent = 'Views \u00B7 local';
+    if (dayEl) dayEl.textContent = 'Today \u00B7 local';
+    return;
+  }
+  const d = new Date();
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // v3 starts from zero: the earlier keys accumulated reloads, not visitors
+  count({ el: totalEl, label: 'Views', key: 'salman_portfolio_views_v3', seen: 'salman_portfolio_visitor_v3' });
+  count({ el: dayEl, label: 'Today', key: `salman_portfolio_day_${day}`, seen: `salman_portfolio_day_${day}_seen` });
+}
+
+function count({ el, label, key, seen: seenKey }) {
+  if (!el) return;
+  const CACHE = `salman_portfolio_last_${key}`;
   // one service per counter, addressed by what we want it to do: `hit` adds a
   // visitor, `get` only reads the total
   const services = [
-    (act) => `https://countapi.mileshilliard.com/api/v1/${act}/${KEY}`,
-    (act) => `https://abacus.jasoncameron.dev/${act}/salmanportfolio/visits`,
-    (act) => `https://api.countapi.xyz/${act}/${KEY}`,
+    (act) => `https://countapi.mileshilliard.com/api/v1/${act}/${key}`,
+    (act) => `https://abacus.jasoncameron.dev/${act}/salmanportfolio/${key}`,
+    (act) => `https://api.countapi.xyz/${act}/${key}`,
   ];
-  // this browser has been counted before: read the total, never add to it
-  let seen = false;
-  try { seen = localStorage.getItem(SEEN) === '1'; } catch {}
+  // if this browser is already on the board, read the count, never add to it
+  let counted = false;
+  try { counted = localStorage.getItem(seenKey) === '1'; } catch {}
   let shown = false;
   const show = (v) => {
     const n = Number(v);
     if (!Number.isFinite(n)) return false;
-    el.textContent = `Views \u00B7 ${n.toLocaleString('en-IN')}`;
+    el.textContent = `${label} \u00B7 ${n.toLocaleString('en-IN')}`;
     shown = true;
-    try { localStorage.setItem(LAST, String(n)); } catch {}
+    try { localStorage.setItem(CACHE, String(n)); } catch {}
     return true;
   };
   // paint the last number we saw while the fresh count is in flight, so the
   // header never flashes a dash for a visitor who has been here before
   try {
-    const prev = localStorage.getItem(LAST);
+    const prev = localStorage.getItem(CACHE);
     if (prev != null) show(prev);
   } catch {}
   const tryNext = (i) => {
     if (i >= services.length) {
-      if (!shown) el.textContent = 'Views \u00B7 \u2014';
+      if (!shown) el.textContent = `${label} \u00B7 \u2014`;
       return;
     }
-    const act = seen ? 'get' : 'hit';
+    const act = counted ? 'get' : 'hit';
     fetch(services[i](act), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const v = d && (d.value ?? d.count ?? d.visits);
         if (!show(v)) { tryNext(i + 1); return; }
         // only treat this browser as counted once the increment succeeded
-        if (!seen) {
-          seen = true;
-          try { localStorage.setItem(SEEN, '1'); } catch {}
+        if (!counted) {
+          counted = true;
+          try { localStorage.setItem(seenKey, '1'); } catch {}
         }
       })
       .catch(() => tryNext(i + 1));
@@ -286,7 +300,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.171351')
+      import('./skillsScene.js?v=2026-12-06.172230')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;
