@@ -650,7 +650,7 @@ export function initEdit() {
 
 
   let editing = false;
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     if (editing) {
       const d = load();
       d.text = d.text || {};
