@@ -11,10 +11,10 @@
 // A fixed canvas cannot "scroll", so the crossfade is what makes the change
 // read as a dissolve rather than a cut.
 
-import { FlowStage } from './stage.js?v=745c0e4-hdr';
-import { PLATES, stillWant, panelRect } from './plates.js?v=745c0e4-hdr';
-import { loadManifest, loadStill, createReel, loadPoster } from './media.js?v=745c0e4-hdr';
-import { initSmoothScroll } from './scroll.js?v=745c0e4-hdr';
+import { FlowStage } from './stage.js?v=d4551d5-b';
+import { PLATES, stillWant, panelRect } from './plates.js?v=d4551d5-b';
+import { loadManifest, loadStill, createReel, loadPoster } from './media.js?v=d4551d5-b';
+import { initSmoothScroll } from './scroll.js?v=d4551d5-b';
 
 const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const FADE_COVERAGE = 0.26;   // viewport coverage over which a plate dissolves in
@@ -42,9 +42,12 @@ export function bootFlow() {
       // would magnify the photo many times over (it reads as blurred). Put the
       // photo on the sticky stage that actually fills the viewport instead.
       const target = el.querySelector('.skills-stage, .proj-sticky') || el;
+      // Portrait screens cannot show a wide photograph's left side at all, so
+      // the subject-composition settings only apply to landscape frames.
+      const landscape = window.innerWidth / window.innerHeight > 1.05;
       target.style.backgroundImage = `url('public/img/${def.still}-${bucket}.jpg')`;
-      target.style.backgroundSize = 'cover';
-      target.style.backgroundPosition = 'center';
+      target.style.backgroundSize = (landscape && def.baseSize) || 'cover';
+      target.style.backgroundPosition = (landscape && def.basePos) || '50% 50%';
       target.style.backgroundRepeat = 'no-repeat';
     }
   }

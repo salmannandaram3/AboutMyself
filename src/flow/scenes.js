@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=745c0e4-hdr';
+import { scrollToY } from './scroll.js?v=d4551d5-b';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -137,8 +137,9 @@ function initCursor() {
 }
 
 // ---------------------------------------------------------------- viewers
-// Two counters share one routine: the all-time total, incremented once per
-// browser, and today's visits, incremented once per browser per calendar day.
+// Two counters share one routine: the all-time total and today's visits. Each
+// page load counts as one view, so a visitor who opens the site again sees the
+// numbers move.
 function initViewers() {
   const totalEl = document.getElementById('hdrViews');
   const dayEl = document.getElementById('hdrToday');
@@ -152,24 +153,20 @@ function initViewers() {
   }
   const d = new Date();
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  // v3 starts from zero: the earlier keys accumulated reloads, not visitors
-  count({ el: totalEl, label: 'Views', key: 'salman_portfolio_views_v3', seen: 'salman_portfolio_visitor_v3' });
-  count({ el: dayEl, label: 'Today', key: `salman_portfolio_day_${day}`, seen: `salman_portfolio_day_${day}_seen` });
+  count({ el: totalEl, label: 'Views', key: 'salman_portfolio_views_v3' });
+  count({ el: dayEl, label: 'Today', key: `salman_portfolio_day_${day}` });
 }
 
-function count({ el, label, key, seen: seenKey }) {
+function count({ el, label, key }) {
   if (!el) return;
   const CACHE = `salman_portfolio_last_${key}`;
-  // one service per counter, addressed by what we want it to do: `hit` adds a
-  // visitor, `get` only reads the total
+  // one service per counter, tried in order; `hit` both adds a view and
+  // returns the new total
   const services = [
     (act) => `https://countapi.mileshilliard.com/api/v1/${act}/${key}`,
     (act) => `https://abacus.jasoncameron.dev/${act}/salmanportfolio/${key}`,
     (act) => `https://api.countapi.xyz/${act}/${key}`,
   ];
-  // if this browser is already on the board, read the count, never add to it
-  let counted = false;
-  try { counted = localStorage.getItem(seenKey) === '1'; } catch {}
   let shown = false;
   const show = (v) => {
     const n = Number(v);
@@ -180,7 +177,7 @@ function count({ el, label, key, seen: seenKey }) {
     return true;
   };
   // paint the last number we saw while the fresh count is in flight, so the
-  // header never flashes a dash for a visitor who has been here before
+  // header never flashes a dash while the count is being added
   try {
     const prev = localStorage.getItem(CACHE);
     if (prev != null) show(prev);
@@ -190,17 +187,11 @@ function count({ el, label, key, seen: seenKey }) {
       if (!shown) el.textContent = `${label} \u00B7 \u2014`;
       return;
     }
-    const act = counted ? 'get' : 'hit';
-    fetch(services[i](act), { cache: 'no-store' })
+    fetch(services[i]('hit'), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const v = d && (d.value ?? d.count ?? d.visits);
-        if (!show(v)) { tryNext(i + 1); return; }
-        // only treat this browser as counted once the increment succeeded
-        if (!counted) {
-          counted = true;
-          try { localStorage.setItem(seenKey, '1'); } catch {}
-        }
+        if (!show(v)) tryNext(i + 1);
       })
       .catch(() => tryNext(i + 1));
   };
@@ -300,7 +291,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=745c0e4-hdr')
+      import('./skillsScene.js?v=d4551d5-b')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;

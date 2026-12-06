@@ -9,8 +9,8 @@
 
 import {
   createGL, program, unitQuad, texture, upload, bind, loadImage,
-} from '../gl/renderer.js?v=745c0e4-hdr';
-import { VERT, FRAG_PLATE } from './shaders.js?v=745c0e4-hdr';
+} from '../gl/renderer.js?v=d4551d5-b';
+import { VERT, FRAG_PLATE } from './shaders.js?v=d4551d5-b';
 
 const MAX_DPR = 1.75;      // the budget's cap, shared with the hero
 const MAX_PIXELS = 2.6e6;  // a 4K window at 1.75 still fits comfortably

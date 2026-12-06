@@ -5,13 +5,13 @@
 // starts and the figure pops in three frames later. Nothing is revealed until
 // everything needed for the first eight seconds is in hand.
 
-import { Stage } from './gl/stage.js?v=745c0e4-hdr';
-import { Clip } from './lib/clip.js?v=745c0e4-hdr';
-import { computeLayout } from './scene/layout.js?v=745c0e4-hdr';
-import { buildWord, fontsReady } from './scene/type.js?v=745c0e4-hdr';
-import { Furniture } from './scene/furniture.js?v=745c0e4-hdr';
-import { sample, letterOrder, CUES, T } from './scene/timeline.js?v=745c0e4-hdr';
-import { damp, clamp } from './lib/ease.js?v=745c0e4-hdr';
+import { Stage } from './gl/stage.js?v=d4551d5-b';
+import { Clip } from './lib/clip.js?v=d4551d5-b';
+import { computeLayout } from './scene/layout.js?v=d4551d5-b';
+import { buildWord, fontsReady } from './scene/type.js?v=d4551d5-b';
+import { Furniture } from './scene/furniture.js?v=d4551d5-b';
+import { sample, letterOrder, CUES, T } from './scene/timeline.js?v=d4551d5-b';
+import { damp, clamp } from './lib/ease.js?v=d4551d5-b';
 
 // a cinematic page manages its own positions; the browser restoring an old
 // scroll offset mid-boot yanks the visitor (and any scripted anchor) around
