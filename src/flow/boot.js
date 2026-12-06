@@ -27,23 +27,39 @@ export function bootFlow() {
     .map((el) => ({ el, id: el.dataset.plate, def: PLATES[el.dataset.plate], src: null, loading: false }))
     .filter((s) => s.def);
 
+  // Base photographs for every section: ensures images are always visible even
+  // if the WebGL canvas fails to initialise or never becomes live (common on
+  // mobile GPUs). The canvas paints the graded version on top when available.
+  function applyBaseImages() {
+    for (const el of document.querySelectorAll('[data-plate]')) {
+      const def = PLATES[el.dataset.plate];
+      if (!def || !def.still) continue;
+      el.style.backgroundImage = `url('public/img/${def.still}-960.jpg')`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.style.backgroundRepeat = 'no-repeat';
+    }
+  }
+  applyBaseImages();
+
   let stage;
   try {
     stage = new FlowStage(canvas);
   } catch (e) {
-    // a shader that will not compile is a bug, not a fallback case - but the
-    // page below the hero must still be readable while it is being fixed
     console.error('[flow] stage failed to initialise', e);
     document.documentElement.classList.add('is-noflow');
     return;
   }
   if (!stage.ok) {
-    // no GL (blocked, or the context cap was hit): the CSS scrim alone still
-    // gives every section a legible dark ground. Say so, then do nothing.
-    console.warn('[flow] WebGL unavailable; sections fall back to the plain ground');
+    console.warn('[flow] WebGL unavailable; sections use base photographs');
     document.documentElement.classList.add('is-noflow');
     return;
   }
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    document.documentElement.classList.add('is-noflow');
+  }, { once: true });
 
   let reduced = reduceMQ.matches;
   reduceMQ.addEventListener?.('change', (e) => {
