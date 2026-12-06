@@ -1847,3 +1847,17 @@ body.is-editing #editToggle { background: var(--gold); color: var(--ink); }
   body, a, button, input, textarea, [role="button"] { cursor: auto; }
   .cursor { display: none; }
 }
+
+/* the header keeps its Resume pill and live counts on phones, just smaller */
+@media (max-width: 760px) {
+  .hdr__resume {
+    padding: 8px 13px 7px;
+    gap: 4px;
+    font-size: 9.5px;
+    letter-spacing: .16em;
+  }
+  .hdr__views {
+    font-size: 8px;
+    letter-spacing: .18em;
+  }
+}

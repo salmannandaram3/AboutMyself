@@ -11,10 +11,10 @@
 // A fixed canvas cannot "scroll", so the crossfade is what makes the change
 // read as a dissolve rather than a cut.
 
-import { FlowStage } from './stage.js?v=2026-12-06.180453';
-import { PLATES, stillWant, panelRect } from './plates.js?v=2026-12-06.180453';
-import { loadManifest, loadStill, createReel, loadPoster } from './media.js?v=2026-12-06.180453';
-import { initSmoothScroll } from './scroll.js?v=2026-12-06.180453';
+import { FlowStage } from './stage.js?v=745c0e4-hdr';
+import { PLATES, stillWant, panelRect } from './plates.js?v=745c0e4-hdr';
+import { loadManifest, loadStill, createReel, loadPoster } from './media.js?v=745c0e4-hdr';
+import { initSmoothScroll } from './scroll.js?v=745c0e4-hdr';
 
 const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const FADE_COVERAGE = 0.26;   // viewport coverage over which a plate dissolves in

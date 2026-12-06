@@ -16,7 +16,8 @@
 export const PLATES = {
   // About: the red-lit desk frame. The subject sits left, so the plate samples
   // further right (positive focus.x shifts the picture left) and the copy
-  // column stays clear of the face.
+  // column stays clear of the face. The shift is generous on purpose: the face
+  // must sit wholly left of the name, never behind it.
   intro: {
     mode: 0,
     still: 'intro',
@@ -24,7 +25,7 @@ export const PLATES = {
     drift: [0.005, 0.004],
     grade: 0.82,
     vignette: 0.52,
-    focus: [0.115, 0.0],
+    focus: [0.175, 0.0],
     scroll: 1.1,
     tintA: [0.030, 0.010, 0.012],
     tintB: [1.0, 0.86, 0.76],

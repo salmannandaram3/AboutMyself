@@ -9,7 +9,7 @@
 // The word is then fitted to whatever viewport it lands in without ever
 // changing its own width : cap-height ratio.
 
-import { TARGET_RATIO } from './type.js?v=2026-12-06.180453';
+import { TARGET_RATIO } from './type.js?v=745c0e4-hdr';
 
 export const REF = {
   wordWidth: 0.9344,     // fraction of viewport width

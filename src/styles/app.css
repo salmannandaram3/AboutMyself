@@ -220,10 +220,17 @@ html.is-booting .hdr { opacity: 0; }
 .hdr__nav a:hover::after { transform: scale(1); }
 
 .hdr__meta {
-  display: grid;
-  justify-items: end;
-  gap: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, .9vw, 14px);
   flex: 0 0 auto;
+}
+.hdr__counts {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+  line-height: 1.15;
 }
 .hdr__metaLabel {
   font-size: clamp(7.5px, .6vw, 9.5px);
@@ -522,8 +529,9 @@ html.is-booting .hdr { opacity: 0; }
 
 @media (max-width: 760px) {
   .hdr { gap: 10px; }
-  .hdr__div, .hdr__roles, .hdr__meta { display: none; }
+  .hdr__div, .hdr__roles, .hdr__metaLabel, .hdr__pips { display: none; }
   .hdr__nav { display: none; }
+  .hdr__meta { gap: 10px; margin-left: auto; }
   .hdr__burger {
     display: grid;
     gap: 5px;
@@ -539,6 +547,16 @@ html.is-booting .hdr { opacity: 0; }
   .hdr__burger[aria-expanded="true"] span:last-child  { transform: translateY(-3.25px) rotate(-45deg); }
 
   .arrows { display: none; }
+}
+
+@media (max-width: 420px) {
+  .hdr__meta { gap: 7px; }
+}
+
+/* below a wide desktop the decorative end of the header goes first, so the
+   Resume pill and the counts keep their room */
+@media (max-width: 1240px) {
+  .hdr__metaLabel, .hdr__pips { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
