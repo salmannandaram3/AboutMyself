@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.170733';
+import { scrollToY } from './scroll.js?v=2026-12-06.171351';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -145,11 +145,17 @@ function initViewers() {
   if (isLocal) { el.textContent = 'Views \u00B7 local'; return; }
   const KEY = 'salman_portfolio_views_v2';
   const LAST = 'salman_portfolio_views_last';
-  const endpoints = [
-    `https://countapi.mileshilliard.com/api/v1/hit/${KEY}`,
-    'https://abacus.jasoncameron.dev/hit/salmanportfolio/visits',
-    `https://api.countapi.xyz/hit/${KEY}`,
+  const SEEN = 'salman_portfolio_visitor_v1';
+  // one service per counter, addressed by what we want it to do: `hit` adds a
+  // visitor, `get` only reads the total
+  const services = [
+    (act) => `https://countapi.mileshilliard.com/api/v1/${act}/${KEY}`,
+    (act) => `https://abacus.jasoncameron.dev/${act}/salmanportfolio/visits`,
+    (act) => `https://api.countapi.xyz/${act}/${KEY}`,
   ];
+  // this browser has been counted before: read the total, never add to it
+  let seen = false;
+  try { seen = localStorage.getItem(SEEN) === '1'; } catch {}
   let shown = false;
   const show = (v) => {
     const n = Number(v);
@@ -166,15 +172,21 @@ function initViewers() {
     if (prev != null) show(prev);
   } catch {}
   const tryNext = (i) => {
-    if (i >= endpoints.length) {
+    if (i >= services.length) {
       if (!shown) el.textContent = 'Views \u00B7 \u2014';
       return;
     }
-    fetch(endpoints[i], { cache: 'no-store' })
+    const act = seen ? 'get' : 'hit';
+    fetch(services[i](act), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const v = d && (d.value ?? d.count ?? d.visits);
-        if (!show(v)) tryNext(i + 1);
+        if (!show(v)) { tryNext(i + 1); return; }
+        // only treat this browser as counted once the increment succeeded
+        if (!seen) {
+          seen = true;
+          try { localStorage.setItem(SEEN, '1'); } catch {}
+        }
       })
       .catch(() => tryNext(i + 1));
   };
@@ -274,7 +286,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.170733')
+      import('./skillsScene.js?v=2026-12-06.171351')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;
