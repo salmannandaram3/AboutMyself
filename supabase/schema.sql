@@ -12,12 +12,13 @@ create policy "Public read portfolio content"
   on public.portfolio_content for select
   using (true);
 
--- Only authenticated users (the owner) can write
+-- Only the owner account can write (restrict by owner email).
+-- Also disable email signup in Supabase Auth settings so no one else can create an account.
 create policy "Owner write portfolio content"
   on public.portfolio_content for all
   to authenticated
-  using (true)
-  with check (true);
+  using (auth.jwt() ->> 'email' = 'salmannandaram2@gmail.com')
+  with check (auth.jwt() ->> 'email' = 'salmannandaram2@gmail.com');
 
 -- Seed the single row used by the app
 insert into public.portfolio_content (id, data)

@@ -309,6 +309,11 @@ function renderProjectControls(editing) {
           const idx = card.getAttribute('data-i');
           const isExtra = card.dataset.extra === '1';
           if (isExtra) {
+            const d = load();
+            const extras = [...document.querySelectorAll('.proj-card[data-extra="1"]')];
+            const i = extras.indexOf(card);
+            if (i >= 0 && Array.isArray(d.extraProjects)) d.extraProjects.splice(i, 1);
+            save(d);
             card.remove();
           } else {
             // mark deleted
@@ -560,8 +565,8 @@ function renderSkillDeleteButtons(editing) {
           const h3 = g?.querySelector('h3');
           const ul = g?.querySelector('.skill-tags');
           if (h3 && ul) {
-            const base = h3.textContent.replace(/\(\d+\)/, '').trim();
-            h3.innerHTML = `${base} <em>(${ul.children.length})</em>`;
+            const base = (h3.querySelector('.skill-group__title')?.textContent || h3.textContent.replace(/\(\d+\)/, '')).trim();
+            h3.innerHTML = `<span class="skill-group__title editable">${base}</span> <em>(${ul.children.length})</em>`;
           }
         });
         li.appendChild(btn);
@@ -586,11 +591,11 @@ function renderAddSkillButtons(editing) {
           li.textContent = name.trim();
           ul.appendChild(li);
           renderSkillDeleteButtons(true);
-          const h3 = g.querySelector('h3');
-          if (h3 && ul) {
-            const base = h3.textContent.replace(/\(\d+\)/, '').trim();
-            h3.innerHTML = `${base} <em>(${ul.children.length})</em>`;
-          }
+                      const h3 = g.querySelector('h3');
+            if (h3 && ul) {
+              const base = (h3.querySelector('.skill-group__title')?.textContent || h3.textContent.replace(/\(\d+\)/, '')).trim();
+              h3.innerHTML = `<span class="skill-group__title editable">${base}</span> <em>(${ul.children.length})</em>`;
+            }
         });
         g.appendChild(btn);
       }
@@ -644,9 +649,10 @@ export function initEdit() {
   const data = load();
   applyAll(data);
 
-  // Backend (Supabase) overrides localStorage when configured
+  // Backend (Supabase) overrides localStorage when configured.
+  // Guard against an empty/seed row ({}) which would otherwise wipe local extras.
   fetchContent().then((remote) => {
-    if (remote) {
+    if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
       applyAll(remote);
       try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch {}
     }

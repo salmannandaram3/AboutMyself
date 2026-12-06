@@ -46,7 +46,8 @@ then open http://localhost:5173. Any static file server works in production.
 
 1. Run `supabase/schema.sql` in the Supabase SQL editor.
 2. Create an owner user (email + password) in Supabase Auth.
-3. Fill `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/flow/supabase.js`.
+3. In Supabase Auth settings, disable public sign-ups so no one else can create an account.
+4. Fill `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/flow/supabase.js`.
 
 ## Deploy
 
