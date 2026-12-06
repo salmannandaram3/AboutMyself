@@ -8,12 +8,14 @@ create table if not exists public.portfolio_content (
 alter table public.portfolio_content enable row level security;
 
 -- Anyone can read the portfolio content
+drop policy if exists "Public read portfolio content" on public.portfolio_content;
 create policy "Public read portfolio content"
   on public.portfolio_content for select
   using (true);
 
 -- Only the owner account can write (restrict by owner email).
 -- Also disable email signup in Supabase Auth settings so no one else can create an account.
+drop policy if exists "Owner write portfolio content" on public.portfolio_content;
 create policy "Owner write portfolio content"
   on public.portfolio_content for all
   to authenticated

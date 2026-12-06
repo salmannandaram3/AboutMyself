@@ -5,6 +5,10 @@ import { fetchContent, saveContent, signInOwner, isOwner, getSupabase } from './
 
 const KEY = 'salman.edit.v1';
 
+// Minimal HTML-escape for values interpolated into innerHTML (extra cards, titles).
+function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function safeUrl(v) { const s = String(v == null ? '' : v).trim(); if (!s || s === '#') return ''; if (/^(javascript|data|vbscript):/i.test(s)) return ''; return s; }
+
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
   catch { return {}; }
@@ -37,7 +41,7 @@ function applySkills(data) {
     const h3 = g.querySelector('h3');
     if (h3) {
       const base = (s.title || '').trim() || (h3.textContent || '').replace(/\(\d+\)/, '').trim();
-      h3.innerHTML = `<span class="skill-group__title editable">${base}</span> <em>(${(s.tags || []).length})</em>`;
+      h3.innerHTML = `<span class="skill-group__title editable">${esc(base)}</span> <em>(${(s.tags || []).length})</em>`;
     }
   });
 }
@@ -50,7 +54,7 @@ function applyProjectGh(data) {
   const urls = Array.isArray(data.projects) ? data.projects : null;
   const list = urls ? urls.map((p) => (typeof p === 'string' ? p : (p && p.gh) || '')) : null;
   document.querySelectorAll('.proj-card').forEach((card, i) => {
-    const url = list ? (list[i] || '') : (card.dataset.gh || '');
+    const url = safeUrl(list ? (list[i] || '') : (card.dataset.gh || ''));
     if (list) card.dataset.gh = url;
     const link = card.querySelector('[data-gh-link]');
     const none = card.querySelector('[data-gh-none]');
@@ -73,8 +77,8 @@ function collectContactLinks() {
 
 function applyContactLinks(data) {
   const links = (data && data.links) || {};
-  const gh = (links.github || '').trim();
-  const li = (links.linkedin || '').trim();
+  const gh = safeUrl(links.github || '');
+  const li = safeUrl(links.linkedin || '');
   const ghRow = document.querySelector('[data-contact-link="github"]');
   const liRow = document.querySelector('[data-contact-link="linkedin"]');
   if (ghRow) {
@@ -101,7 +105,7 @@ function collectResume() {
 function applyResumeLink(data) {
   const link = document.querySelector('[data-resume-link]');
   if (!link) return;
-  const url = ((data && data.resume) || link.dataset.url || link.getAttribute('href') || 'resume.pdf').trim();
+  const url = safeUrl(((data && data.resume) || link.dataset.url || link.getAttribute('href') || 'resume.pdf')) || 'resume.pdf';
   link.dataset.url = url;
   link.href = url;
 }
@@ -154,14 +158,14 @@ function extraProjectCard(p, idx) {
   card.dataset.i = String(99 + idx);
   card.dataset.gh = p.gh || '';
   card.dataset.extra = '1';
-  const bullets = (p.bullets || []).map((b) => `<li class="editable">${b}</li>`).join('');
+  const bullets = (p.bullets || []).map((b) => `<li class="editable">${esc(b)}</li>`).join('');
   card.innerHTML = `
     <div class="proj-card__body">
-      <p class="proj-card__tag editable">${p.tag || 'Web Application'}</p>
-      <h3 class="editable">${p.title || 'New project'}</h3>
-      <p class="proj-card__sub editable">${p.sub || 'Subtitle'}</p>
+      <p class="proj-card__tag editable">${esc(p.tag || 'Web Application')}</p>
+      <h3 class="editable">${esc(p.title || 'New project')}</h3>
+      <p class="proj-card__sub editable">${esc(p.sub || 'Subtitle')}</p>
       <ul>${bullets || '<li class="editable">Description.</li>'}</ul>
-      <div class="proj-card__stack editable">${p.stack || 'Stack'}</div>
+      <div class="proj-card__stack editable">${esc(p.stack || 'Stack')}</div>
       <div class="proj-card__gh">
         <a class="proj-card__ghlink" data-gh-link data-project="${99+idx}" href="#" target="_blank" rel="noopener" hidden>Open on GitHub ↗</a>
         <span class="proj-card__ghnone" data-gh-none data-project="${99+idx}">Not in GitHub</span>
@@ -195,14 +199,14 @@ function extraInternCard(p) {
   card.className = 'intern-card';
   card.dataset.extra = '1';
   card.dataset.editableBlock = 'intern';
-  const bullets = (p.bullets || []).map((b) => `<li class="editable">${b}</li>`).join('');
+  const bullets = (p.bullets || []).map((b) => `<li class="editable">${esc(b)}</li>`).join('');
   card.innerHTML = `
     <span class="intern-node" aria-hidden="true"></span>
-    <p class="intern-main__tag editable">${p.tag || 'Internship'}</p>
-    <h3 class="editable">${p.title || 'New internship'}</h3>
-    <p class="intern-main__role editable">${p.role || 'Role'}</p>
+    <p class="intern-main__tag editable">${esc(p.tag || 'Internship')}</p>
+    <h3 class="editable">${esc(p.title || 'New internship')}</h3>
+    <p class="intern-main__role editable">${esc(p.role || 'Role')}</p>
     <ul data-list="intern-bullets">${bullets || '<li class="editable">Description.</li>'}</ul>
-    <div class="intern-main__stack editable">${p.stack || 'Stack'}</div>`;
+    <div class="intern-main__stack editable">${esc(p.stack || 'Stack')}</div>`;
   return card;
 }
 function applyExtraInterns(data) {
@@ -653,8 +657,12 @@ export function initEdit() {
   // Guard against an empty/seed row ({}) which would otherwise wipe local extras.
   fetchContent().then((remote) => {
     if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
-      applyAll(remote);
-      try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch {}
+      const local = load();
+      // Do not let stale remote data overwrite newer local edits.
+      if (!local.updatedAt || !remote.updatedAt || remote.updatedAt >= local.updatedAt) {
+        applyAll(remote);
+        try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch {}
+      }
     }
   }).catch(() => {});
 
@@ -677,8 +685,22 @@ export function initEdit() {
       d.extraCerts = collectExtraList('[data-list="certs"]');
       d.extraStrengths = collectExtraList('[data-list="strengths"]');
       d.extraInterests = collectExtraList('[data-list="interests"]');
+      d.updatedAt = Date.now();
       save(d);
-      (async () => { const sb = await getSupabase(); if (sb && (await isOwner())) { const ok = await saveContent(d); if (!ok) alert('Backend save failed; saved locally only.'); } })();
+      (async () => {
+        const sb = await getSupabase();
+        if (!sb) return; // localStorage-only mode
+        if (!(await isOwner())) {
+          const email = prompt('Owner session expired. Owner email:');
+          if (!email) { alert('Not signed in; saved locally only.'); return; }
+          const password = prompt('Owner password:');
+          if (!password) { alert('Not signed in; saved locally only.'); return; }
+          const { error } = await signInOwner(email, password);
+          if (error) { alert('Login failed: ' + (error.message || error) + '; saved locally only.'); return; }
+        }
+        const ok = await saveContent(d);
+        if (!ok) alert('Backend save failed; saved locally only.');
+      })();
       applySkills(d);
       applyProjectGh(d);
       applyContactLinks(d);
