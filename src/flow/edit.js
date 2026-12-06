@@ -1,3 +1,4 @@
+import { fetchContent, saveContent, signInOwner, isOwner, getSupabase } from './supabase.js';
 // Lightweight in-page editing for the post-hero content.
 // No backend / build step: overrides are stored in localStorage and applied
 // on load. Toggle with the floating "Edit" button (bottom-right).
@@ -576,7 +577,7 @@ function renderAddSkillButtons(editing) {
       if (!btn) {
         btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'skill-add'; btn.textContent = '+ Add skill';
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const name = prompt('Skill name:');
           if (!name || !name.trim()) return;
           const ul = g.querySelector('.skill-tags');
@@ -602,6 +603,32 @@ function updateProjectCount() {
   if (stat) stat.textContent = String(document.querySelectorAll('.proj-card').length).padStart(2, '0');
 }
 
+function applyAll(data) {
+  if (!data) data = {};
+  const editableEls = [...document.querySelectorAll('.editable')];
+  editableEls.forEach((el, i) => { if (!el.dataset.editId) el.dataset.editId = 'e' + i; });
+  if (data.text) {
+    for (const el of editableEls) {
+      const v = data.text[el.dataset.editId];
+      if (v != null) el.innerHTML = v;
+    }
+  }
+  applySkills(data);
+  applyProjectGh(data);
+  applyResumeLink(data);
+  applyContactLinks(data);
+  applyAboutChips(data);
+  applyExtraProjects(data);
+  applyExtraInterns(data);
+  applyExtraList(data, 'extraCerts', '[data-list="certs"]', '');
+  applyExtraList(data, 'extraStrengths', '[data-list="strengths"]', '');
+  applyExtraList(data, 'extraInterests', '[data-list="interests"]', '');
+  applyDeletions(data);
+  applyProjectGh(data);
+  updateProjectCount();
+}
+
+
 export function initEdit() {
   const btn = document.createElement('button');
   btn.id = 'editToggle';
@@ -615,27 +642,16 @@ export function initEdit() {
   });
 
   const data = load();
-  // apply saved text
-  if (data.text) {
-    for (const el of editableEls) {
-      const v = data.text[el.dataset.editId];
-      if (v != null) el.innerHTML = v;
+  applyAll(data);
+
+  // Backend (Supabase) overrides localStorage when configured
+  fetchContent().then((remote) => {
+    if (remote) {
+      applyAll(remote);
+      try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch {}
     }
-  }
-  applySkills(data);
-  applyProjectGh(data);
-  applyContactLinks(data);
-  applyResumeLink(data);
-  applyAboutChips(data);
-  applyExtraProjects(data);
-  applyExtraInterns(data);
-  applyExtraList(data, 'extraCerts', '[data-list="certs"]', '');
-  applyExtraList(data, 'extraStrengths', '[data-list="strengths"]', '');
-  applyExtraList(data, 'extraInterests', '[data-list="interests"]', '');
-  applyDeletions(data);
-  // re-apply gh after extras
-  applyProjectGh(data);
-  updateProjectCount();
+  }).catch(() => {});
+
 
   let editing = false;
   btn.addEventListener('click', () => {
@@ -656,6 +672,7 @@ export function initEdit() {
       d.extraStrengths = collectExtraList('[data-list="strengths"]');
       d.extraInterests = collectExtraList('[data-list="interests"]');
       save(d);
+      (async () => { const sb = await getSupabase(); if (sb && (await isOwner())) { const ok = await saveContent(d); if (!ok) alert('Backend save failed; saved locally only.'); } })();
       applySkills(d);
       applyProjectGh(d);
       applyContactLinks(d);
@@ -683,6 +700,15 @@ export function initEdit() {
       renderInternControls(false);
       updateProjectCount();
     } else {
+      const sb = await getSupabase();
+      if (sb && !(await isOwner())) {
+        const email = prompt('Owner email:');
+        if (!email) return;
+        const password = prompt('Owner password:');
+        if (!password) return;
+        const { error } = await signInOwner(email, password);
+        if (error) { alert('Login failed: ' + (error.message || error)); return; }
+      }
       editing = true;
       document.body.classList.add('is-editing');
       btn.textContent = 'Save';
