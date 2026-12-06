@@ -31,13 +31,21 @@ export function bootFlow() {
   // if the WebGL canvas fails to initialise or never becomes live (common on
   // mobile GPUs). The canvas paints the graded version on top when available.
   function applyBaseImages() {
+    // pick the bucket that covers this screen, so the photo is not upscaled
+    const want = Math.max(window.innerWidth, window.innerHeight)
+      * Math.min(window.devicePixelRatio || 1, 2);
+    const bucket = want > 960 ? 1920 : 960;
     for (const el of document.querySelectorAll('[data-plate]')) {
       const def = PLATES[el.dataset.plate];
       if (!def || !def.still) continue;
-      el.style.backgroundImage = `url('public/img/${def.still}-960.jpg')`;
-      el.style.backgroundSize = 'cover';
-      el.style.backgroundPosition = 'center';
-      el.style.backgroundRepeat = 'no-repeat';
+      // Pinned sections are several viewports tall, so `cover` on the section
+      // would magnify the photo many times over (it reads as blurred). Put the
+      // photo on the sticky stage that actually fills the viewport instead.
+      const target = el.querySelector('.skills-stage, .proj-sticky') || el;
+      target.style.backgroundImage = `url('public/img/${def.still}-${bucket}.jpg')`;
+      target.style.backgroundSize = 'cover';
+      target.style.backgroundPosition = 'center';
+      target.style.backgroundRepeat = 'no-repeat';
     }
   }
   applyBaseImages();
