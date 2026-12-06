@@ -69,32 +69,14 @@ function applyProjectGh(data) {
 }
 
 function collectContactLinks() {
-  return {
-    github: document.querySelector('[data-contact-link="github"]')?.dataset.url || '',
-    linkedin: document.querySelector('[data-contact-link="linkedin"]')?.dataset.url || '',
-  };
+  // GitHub/LinkedIn are now permanent (hardcoded); not editable.
+  return {};
 }
 
 function applyContactLinks(data) {
   const links = (data && data.links) || {};
-  const gh = safeUrl(links.github || '');
-  const li = safeUrl(links.linkedin || '');
-  const ghRow = document.querySelector('[data-contact-link="github"]');
-  const liRow = document.querySelector('[data-contact-link="linkedin"]');
-  if (ghRow) {
-    ghRow.dataset.url = gh;
-    if (gh && gh !== '#') { ghRow.href = gh; ghRow.querySelector('[data-github-label]').textContent = gh.replace(/^https?:\/\/(www\.)?/, ''); }
-    else { ghRow.href = '#'; const l = ghRow.querySelector('[data-github-label]'); if (l) l.textContent = 'Not set — add in edit mode'; }
-  }
-  if (liRow) {
-    liRow.dataset.url = li;
-    if (li && li !== '#') { liRow.href = li; liRow.querySelector('[data-linkedin-label]').textContent = li.replace(/^https?:\/\/(www\.)?/, ''); }
-    else { liRow.href = '#'; const l = liRow.querySelector('[data-linkedin-label]'); if (l) l.textContent = 'Not set — add in edit mode'; }
-  }
-  const bizGh = document.querySelector('[data-bizlink][data-link="github"]');
-  const bizLi = document.querySelector('[data-bizlink][data-link="linkedin"]');
-  if (bizGh) bizGh.href = gh && gh !== '#' ? gh : '#';
-  if (bizLi) bizLi.href = li && li !== '#' ? li : '#';
+  // GitHub/LinkedIn are permanent (hardcoded in HTML); do not override.
+  return;
 }
 
 // ---------- resume link ----------
@@ -506,7 +488,7 @@ function renderInternControls(editing) {
 }
 
 function renderContactLinkInputs(editing) {
-  document.querySelectorAll('[data-contact-link]').forEach((row) => {
+  document.querySelectorAll('[data-contact-link]:not([data-contact-link="github"]):not([data-contact-link="linkedin"])').forEach((row) => {
     let wrap = row.querySelector('.contact-link-edit');
     if (editing) {
       if (!wrap) {
