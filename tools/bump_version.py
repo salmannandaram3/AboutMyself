@@ -2,15 +2,18 @@
 
 Usage:
     python tools/bump_version.py
+    python tools/bump_version.py --version <label>
 
 Rewrites `?v=...` on the stylesheets, entry scripts and every local module
-import (static or dynamic) with a fresh timestamp. Local CSS/JS references
-that have no version yet are stamped too, so a newly added module is covered
-without editing the script.
+import (static or dynamic) with a fresh timestamp, or with the given label
+(the deploy workflow passes the commit SHA). Local CSS/JS references that have
+no version yet are stamped too, so a newly added module is covered without
+editing the script.
 
 Vendor bundles (`public/vendor/...`) and external URLs are left alone.
 """
 
+import argparse
 import re
 import sys
 from datetime import datetime
@@ -45,7 +48,11 @@ def stamp(text, pattern, version):
 
 
 def main():
-    version = code_version()
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--version', default=None,
+                    help='version label to stamp (default: current timestamp)')
+    args = ap.parse_args()
+    version = args.version or code_version()
     files = [INDEX] + sorted(SRC.rglob('*.js'))
     changed = []
 
