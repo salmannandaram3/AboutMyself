@@ -13,7 +13,7 @@
 // Reduced motion never gets the motion class and none of the loops start, so
 // every scene is simply visible and still.
 
-import { scrollToY } from './scroll.js?v=2026-12-06.172230';
+import { scrollToY } from './scroll.js?v=2026-12-06.180453';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const MOBILE = matchMedia('(max-width: 900px)');
@@ -300,7 +300,7 @@ function initSkills(section) {
     ensure() {
       if (state !== 'idle' || !canvas) return;
       state = 'loading';
-      import('./skillsScene.js?v=2026-12-06.172230')
+      import('./skillsScene.js?v=2026-12-06.180453')
         .then((m) => m.createSkillsScene({ section, canvas }))
         .then((scene) => {
           api = scene;
@@ -430,10 +430,16 @@ function initCarousel(section) {
 }
 
 // ----------------------------------------------------------------- contact
+// Web3Forms access key: create one with salmannandaram2@gmail.com at
+// https://web3forms.com (email only, no account, no per-domain activation).
+// It is public by design - it can only send mail to the owner's inbox.
+// While empty, the form falls back to FormSubmit below.
+const WEB3FORMS_KEY = '75779e49-c2ad-45f0-82e9-eef79d7cdedc';
+
 function initContact(reduced) {
   const card = document.getElementById('bizCard');
 
-  // ---- mailbox form: send directly to the owner's inbox via FormSubmit AJAX
+  // ---- mailbox form: send directly to the owner's inbox
   const form = document.querySelector('.contact-form');
   const status = document.getElementById('contactFormStatus');
   if (form) {
@@ -443,27 +449,50 @@ function initContact(reduced) {
       const original = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
       if (status) { status.textContent = ''; status.dataset.state = ''; }
-      try {
-        const res = await fetch('https://formsubmit.co/ajax/salmannandaram2@gmail.com', {
+
+      const fields = Object.fromEntries(new FormData(form).entries());
+      const send = async (url, body) => {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+          body: JSON.stringify(body),
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === 'true' || data.success === true)) {
-          if (status) { status.textContent = 'Message sent — I\'ll reply soon.'; status.dataset.state = 'ok'; }
-          form.reset();
-        } else {
+        if (!res.ok || !(data.success === 'true' || data.success === true)) {
           throw new Error(data.message || 'Send failed');
         }
-      } catch (err) {
-        if (status) {
-          status.innerHTML = 'Could not send online. <a href="mailto:salmannandaram2@gmail.com?subject=Portfolio%20inquiry&body=Name:%20" style="color:var(--gold);text-decoration:underline;">Email me directly at salmannandaram2@gmail.com</a>';
-          status.dataset.state = 'err';
-        }
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = original; }
+      };
+
+      let sent = false;
+      if (WEB3FORMS_KEY) {
+        try {
+          await send('https://api.web3forms.com/submit', {
+            access_key: WEB3FORMS_KEY,
+            subject: 'New message from portfolio',
+            from_name: 'Portfolio contact form',
+            name: fields.name || '',
+            email: fields.email || '',
+            message: fields.message || '',
+            botcheck: fields.botcheck || '',
+          });
+          sent = true;
+        } catch { /* try the next provider */ }
       }
+      if (!sent) {
+        try {
+          await send('https://formsubmit.co/ajax/salmannandaram2@gmail.com', fields);
+          sent = true;
+        } catch { /* fall through to the direct mail link */ }
+      }
+
+      if (sent) {
+        if (status) { status.textContent = 'Message sent — I\'ll reply soon.'; status.dataset.state = 'ok'; }
+        form.reset();
+      } else if (status) {
+        status.innerHTML = 'Could not send online. <a href="mailto:salmannandaram2@gmail.com?subject=Portfolio%20inquiry&body=Name:%20" style="color:var(--gold);text-decoration:underline;">Email me directly at salmannandaram2@gmail.com</a>';
+        status.dataset.state = 'err';
+      }
+      if (btn) { btn.disabled = false; btn.textContent = original; }
     });
   }
 

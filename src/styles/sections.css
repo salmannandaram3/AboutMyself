@@ -1698,6 +1698,10 @@ html.motion .scene.is-in .intern-interests { transition-delay: .3s; }
 /* ==========================================================================
    In-page edit mode
    ========================================================================== */
+/* Netlify injects a "Powered by Netlify" badge bottom-right, directly on top
+   of the edit button. It is the free-plan badge; a Pro plan removes it. */
+#nl-badge-frame { display: none !important; }
+
 #editToggle {
   position: fixed;
   right: 18px; bottom: 18px;
